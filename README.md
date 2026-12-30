@@ -16,6 +16,9 @@ This uploads the next video that is not on YouTube yet, with its title, tags, de
 | `python3 upload.py NAME` | Uploads `videos/NAME.mp4` |
 | `python3 upload.py next --private` | Uploads as private (`--unlisted` also works) |
 | `python3 upload.py next --at "2027-01-05 18:30"` | Publishes at that time |
+| `python3 upload.py --sign-out` | Removes the tool's access to the channel and deletes the saved sign-in |
+
+[About the tool](https://aneer2255.github.io/stillrollingcinema/) · [Privacy policy](https://aneer2255.github.io/stillrollingcinema/privacy.html) · [Terms](https://aneer2255.github.io/stillrollingcinema/terms.html). It uses YouTube API Services, and using it means you agree to the [YouTube Terms of Service](https://www.youtube.com/t/terms).
 
 ## First-time setup
 

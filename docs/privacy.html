@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Privacy policy</title>
+<style>:root{color-scheme:light dark}body{font:17px/1.6 system-ui,sans-serif;max-width:680px;margin:0 auto;padding:24px 20px 64px}h1{font-size:34px;line-height:1.1}h2{font-size:21px;margin-top:32px}nav{display:flex;flex-wrap:wrap;gap:8px 20px}code{overflow-wrap:anywhere}</style></head><body>
+<nav><a href="index.html">About</a><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms</a></nav>
+<h1>Privacy policy</h1>
+<p>Last updated: 30 December 2026. This policy covers the Still Rolling Cinema Uploader, a command-line tool used by the owner of the channel @stillrollingcinema.</p>
+<h2>YouTube API Services</h2><p>The tool uses YouTube API Services. Google's handling of your data is described in the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>. Use of the tool is also subject to the <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a>.</p>
+<h2>What it accesses, and why</h2><ul><li><strong>Your channel's handle,</strong> to make sure the video goes to the right channel. It is not saved.</li><li><strong>Permission to upload,</strong> to send the video, title, description, tags and settings that you chose.</li><li><strong>The uploaded video's ID and visibility,</strong> to show you its link and whether it is public.</li></ul><p>It never asks for or sees your Google password. You sign in on Google's own page.</p>
+<h2>What it stores</h2><ul><li><strong>A sign-in token</strong> and the date you accepted this policy, in a private folder on your own computer (<code>~/.config/still-rolling-cinema</code>).</li><li><strong>The links of videos it uploaded,</strong> in the file <code>uploaded.json</code>, so nothing is uploaded twice. The channel's copy of this file is public, like the videos.</li></ul>
+<h2>Sharing</h2><p>The tool sends data only to Google and YouTube. It has no server, analytics, advertising or cookies, and no data is sold or shared with anyone else.</p>
+<h2>Deleting your data and removing access</h2><ul><li>Run <code>python3 upload.py --sign-out</code>. It withdraws the tool's access at Google and deletes the saved sign-in at once.</li><li>You can also remove access in <a href="https://myaccount.google.com/permissions">Google's security settings</a>. The saved token then stops working; run the command above to delete it.</li><li>Delete <code>uploaded.json</code> to remove the list of links.</li></ul>
+<h2>Contact</h2><p>Questions or requests: <a href="https://github.com/aneer2255/stillrollingcinema/issues">open an issue on GitHub</a>. Issues are public, so do not include private details.</p>
+</body></html>

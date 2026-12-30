@@ -5,6 +5,7 @@
   python3 upload.py next            upload the next one that is not on YouTube yet
   python3 upload.py NAME            upload videos/NAME.mp4
   add --private or --unlisted       (the default is public)
+  python3 upload.py --sign-out      remove the tool's access and its saved sign-in
   add --at "2027-01-05 18:30"       publish at that time, in this computer's time zone
 
 Each video needs videos/NAME.txt: the title on line 1, "Tags: a, b" on line 2,
@@ -16,6 +17,18 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 HANDLE = "@stillrollingcinema"  # refuse to upload to any other channel
+SITE = "https://aneer2255.github.io/stillrollingcinema"
+YOUTUBE_TERMS = "https://www.youtube.com/t/terms"
+AGREEMENT = f"""This tool uses YouTube API Services. Please read these first:
+  Privacy policy of this tool:  {SITE}/privacy.html
+  Terms of this tool:           {SITE}/terms.html
+  YouTube Terms of Service:     {YOUTUBE_TERMS}
+  Google Privacy Policy:        https://policies.google.com/privacy
+By using this tool you agree to be bound by the YouTube Terms of Service."""
+CERTIFY = f"""By uploading, you certify that this content complies with the YouTube Terms of Service
+(including the Community Guidelines) at {YOUTUBE_TERMS}.
+Do not violate others' copyright or privacy rights."""
+REVOKE = "https://oauth2.googleapis.com/revoke"
 AUTH = "https://accounts.google.com/o/oauth2/v2/auth"
 TOKEN = "https://oauth2.googleapis.com/token"
 API = "https://www.googleapis.com"
@@ -92,6 +105,30 @@ def exchange(c, **fields):
     return json.loads(call(TOKEN, data)[1])
 
 
+def agree():
+    """Ask once for agreement to the privacy policy and terms, before any access."""
+    if (KEYS / "agreed.json").exists():
+        return
+    print(AGREEMENT)
+    if input("Type yes to agree: ").strip().lower() != "yes":
+        sys.exit("Nothing was uploaded.")
+    save_private(KEYS / "agreed.json", {"agreed": datetime.now(timezone.utc).isoformat(timespec="seconds")})
+
+
+def sign_out():
+    """Withdraw access at Google and delete what this tool saved about the sign-in."""
+    path = KEYS / "token.json"
+    if path.exists():
+        try:
+            call(REVOKE, urllib.parse.urlencode({"token": json.loads(path.read_text())["refresh_token"]}).encode())
+        except urllib.error.HTTPError as e:
+            if e.code != 400:  # 400: the access had already ended
+                raise
+        path.unlink()
+    (KEYS / "agreed.json").unlink(missing_ok=True)
+    print("Signed out. The saved sign-in is deleted. You can check access at https://myaccount.google.com/permissions")
+
+
 def access_token():
     c, path = client(), KEYS / "token.json"
     if path.exists():
@@ -156,7 +193,10 @@ def main():
     p.add_argument("--private", action="store_true")
     p.add_argument("--unlisted", action="store_true")
     p.add_argument("--at")
+    p.add_argument("--sign-out", action="store_true")
     a = p.parse_args()
+    if a.sign_out:
+        return sign_out()
     done = json.loads(DONE.read_text()) if DONE.exists() else {}
     names = sorted(v.stem for v in VIDEOS.glob("*.mp4"))
     if not a.name:
@@ -175,13 +215,14 @@ def main():
         if when <= datetime.now(timezone.utc):
             sys.exit("--at must be in the future.")
         status.update(privacyStatus="private", publishAt=when.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
+    agree()
     auth = {"Authorization": "Bearer " + access_token()}
     items = json.loads(call(API + "/youtube/v3/channels?part=snippet&mine=true", headers=auth)[1]).get("items", [])
     handle = items[0]["snippet"].get("customUrl", "") if items else "no channel"
     if handle.lower() != HANDLE:
         (KEYS / "token.json").unlink(missing_ok=True)
         sys.exit(f"You signed in to {handle}, not {HANDLE}. Nothing was uploaded. Run it again and choose the right account.")
-    print(f"Uploading '{title}' to {handle}")
+    print(f"Uploading to {handle}\n  Title: {title}\n  Visibility: {'scheduled for ' + a.at if a.at else wanted}\n{CERTIFY}")
     result = send(video, {"snippet": {"title": title, "description": description, "tags": tags, "categoryId": "24"}, "status": status}, auth)
     done[a.name] = "https://www.youtube.com/shorts/" + result["id"]
     DONE.write_text(json.dumps(done, indent=1) + "\n")

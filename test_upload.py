@@ -21,6 +21,9 @@ class Google(http.server.BaseHTTPRequestHandler):
 
     def do_POST(self):
         s, data = self.server, self.body()
+        if self.path == "/revoke":
+            s.revoked = dict(urllib.parse.parse_qsl(data.decode()))
+            return self.reply(200)
         if self.path == "/token":
             s.tokens.append(dict(urllib.parse.parse_qsl(data.decode())))
             return self.reply(200, {"access_token": "A", "refresh_token": "R"})
@@ -56,6 +59,7 @@ class Google(http.server.BaseHTTPRequestHandler):
 
 class UploadTest(unittest.TestCase):
     def setUp(self):
+        self.answer = "yes"
         self.dir = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.dir)
         (self.dir / "videos").mkdir()
@@ -69,7 +73,7 @@ class UploadTest(unittest.TestCase):
         self.addCleanup(g.server_close)
         self.addCleanup(g.shutdown)
         base = f"http://127.0.0.1:{g.server_port}"
-        for k, v in dict(TOKEN=base + "/token", API=base, KEYS=self.dir / "keys", VIDEOS=self.dir / "videos",
+        for k, v in dict(TOKEN=base + "/token", REVOKE=base + "/revoke", API=base, KEYS=self.dir / "keys", VIDEOS=self.dir / "videos",
                          DONE=self.dir / "uploaded.json", CHUNK=100_000, RETRY=0).items():
             patch = mock.patch.object(upload, k, v)
             patch.start()
@@ -81,7 +85,8 @@ class UploadTest(unittest.TestCase):
 
     def run_it(self, *args):
         out = StringIO()
-        with mock.patch("sys.argv", ["upload.py", *args]), mock.patch("webbrowser.open", self.browser), redirect_stdout(out):
+        with mock.patch("sys.argv", ["upload.py", *args]), mock.patch("webbrowser.open", self.browser), \
+                mock.patch("builtins.input", lambda _: self.answer), redirect_stdout(out):
             upload.main()
         return out.getvalue()
 
@@ -111,6 +116,18 @@ class UploadTest(unittest.TestCase):
     def test_says_when_youtube_keeps_it_private(self):
         self.g.locked = True
         self.assertIn("did not apply", self.run_it("a"))
+
+    def test_needs_agreement_before_any_access(self):
+        self.answer = "no"
+        with self.assertRaisesRegex(SystemExit, "Nothing was uploaded"):
+            self.run_it("a")
+        self.assertEqual(self.g.tokens, [])
+
+    def test_sign_out_revokes_and_deletes(self):
+        self.assertIn("complies with the YouTube Terms of Service", self.run_it("a"))
+        self.run_it("--sign-out")
+        self.assertEqual(self.g.revoked, {"token": "R"})
+        self.assertEqual([p.name for p in (self.dir / "keys").iterdir()], ["client_secret.json"])
 
     def test_schedules(self):
         self.assertIn("publishing at", self.run_it("a", "--at", "2099-01-05 18:30"))
