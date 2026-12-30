@@ -1,13 +1,11 @@
-# Uploads the videos listed in publish.txt whenever that file changes on main.
+# Backup route, started by hand only: apps-script/Code.gs publishes from queue.txt.
+# Uploads the videos listed in publish.txt.
 # Each line holds the arguments for upload.py, for example:
 #   my-video
 #   my-video --unlisted
 #   my-video --at "2027-01-05 19:30"     (India time)
 name: Publish to YouTube
 on:
-  push:
-    branches: [main]
-    paths: [publish.txt]
   workflow_dispatch:
 concurrency: publish
 permissions:

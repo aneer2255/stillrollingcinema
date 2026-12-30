@@ -20,9 +20,20 @@ This uploads the next video that is not on YouTube yet, with its title, tags, de
 
 [About the tool](https://aneer2255.github.io/stillrollingcinema/) · [Privacy policy](https://aneer2255.github.io/stillrollingcinema/privacy.html) · [Terms](https://aneer2255.github.io/stillrollingcinema/terms.html). It uses YouTube API Services, and using it means you agree to the [YouTube Terms of Service](https://www.youtube.com/t/terms).
 
-## Publish from the cloud
+## Publish automatically
 
-Put a video's name in `publish.txt` and push to `main`. [GitHub Actions](https://github.com/aneer2255/stillrollingcinema/actions) uploads it and records the link in `uploaded.json`. Options go on the same line, such as `my-video --at "2027-01-05 19:30"` (India time).
+`apps-script/Code.gs` runs on Google Apps Script. Every hour it uploads the next new name in `queue.txt`, one at a time, and never the same title twice. It needs no stored keys.
+
+1. Sign in at https://script.google.com/home/projects/create with the channel's account.
+2. Replace the sample code with `apps-script/Code.gs` and save.
+3. **Services > + > YouTube Data API v3 > Add**.
+4. Choose `setup` in the function list, press **Run** and allow access. This publishes the first queued Short straight away.
+
+Run `stop` to switch it off. Check it with `node apps-script/test.js`.
+
+## Backup: GitHub Actions
+
+Put a video's name in `publish.txt`, push to `main`, then start **Publish to YouTube** on the [Actions page](https://github.com/aneer2255/stillrollingcinema/actions). It uploads the video and records the link in `uploaded.json`. Options go on the same line, such as `my-video --at "2027-01-05 19:30"` (India time).
 
 ## First-time setup
 
