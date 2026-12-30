@@ -13,6 +13,6 @@ Manichitrathazhu (മണിച്ചിത്രത്താഴ്) came out in 
 2005: Rajmohol (Bengali)
 2007: Bhool Bhulaiyaa (Hindi)
 
-Voice: computer-generated narration (svara-TTS).
+Voice: AI-generated with Mozhi-TTS by Nuhman PK (huggingface.co/nuhmanpk/mozhi-tts), CC BY-SA 4.0.
 Music: "Five Armies" by Kevin MacLeod (incompetech.com), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), shortened, with sound effects added.
 Drawings: Still Rolling Cinema.
