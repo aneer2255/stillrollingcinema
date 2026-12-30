@@ -29,9 +29,10 @@ This uploads the next video that is not on YouTube yet, with its title, tags, de
 5. Save that file as `~/.config/still-rolling-cinema/client_secret.json`. Never put it in this repository.
 6. Run the script. It opens Google's sign-in page the first time. Google warns that the app is not verified, which is expected for your own app.
 
-## Uploads stay private until Google approves the project
+## Limits
 
-YouTube [locks videos from unaudited API projects as private](https://developers.google.com/youtube/v3/docs/videos/insert). Ask for approval with the [audit form](https://support.google.com/youtube/contact/yt_api_form). Until then, test with one video only: a locked video may have to be uploaded again another way.
+- YouTube allows [100 uploads a day](https://developers.google.com/youtube/v3/docs/videos/insert) for each Google Cloud project by default. The channel's own daily limit also applies, and can be lower.
+- Uploads can be public without an audit. Google [removed that restriction](https://developers.google.com/youtube/v3/revision_history) on 2 November 2026.
 
 ## Test the script
 

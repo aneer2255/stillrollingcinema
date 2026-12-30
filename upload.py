@@ -229,7 +229,7 @@ def main():
     got = json.loads(call(API + "/youtube/v3/videos?part=status&id=" + result["id"], headers=auth)[1])["items"][0]["status"]
     print(done[a.name], "is", got["privacyStatus"] + (f", publishing at {a.at}" if got.get("publishAt") else ""))
     if got["privacyStatus"] != status["privacyStatus"] or (a.at and not got.get("publishAt")):
-        print("YouTube did not apply the visibility you asked for. It locks uploads as private until Google approves this script (see README.md).")
+        print("YouTube did not apply the visibility you asked for. Check the video in YouTube Studio for the reason.")
 
 
 if __name__ == "__main__":
