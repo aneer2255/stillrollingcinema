@@ -3,9 +3,9 @@
 <style>:root{color-scheme:light dark}body{font:17px/1.6 system-ui,sans-serif;max-width:680px;margin:0 auto;padding:24px 20px 64px}h1{font-size:34px;line-height:1.1}h2{font-size:21px;margin-top:32px}nav{display:flex;flex-wrap:wrap;gap:8px 20px}code{overflow-wrap:anywhere}</style></head><body>
 <nav><a href="index.html">About</a><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms</a></nav>
 <h1>Still Rolling Cinema Uploader</h1>
-<p>A small command-line tool that the owner of the YouTube channel <a href="https://www.youtube.com/@stillrollingcinema">@stillrollingcinema</a> uses to upload the channel's own Shorts. It uses YouTube API Services.</p>
-<h2>What it does</h2><ul><li>Uploads a finished video with its title, description, tags and visibility, now or at a set time.</li><li>Checks that the signed-in channel is @stillrollingcinema, and refuses to upload to any other.</li><li>Checks the visibility YouTube gave the uploaded video, and shows its link.</li></ul>
+<p>A small Google Apps Script that the owner of the YouTube channel <a href="https://www.youtube.com/@stillrollingcinema">@stillrollingcinema</a> uses to upload the channel's own Shorts. It uses YouTube API Services.</p>
+<h2>What it does</h2><ul><li>Uploads a finished video with its title, description and tags, publicly, once an hour at most.</li><li>Checks that the signed-in channel is @stillrollingcinema, and refuses to upload to any other.</li><li>Skips videos whose title is already on the channel.</li></ul>
 <h2>Who it is for</h2><p>Only the owner of this one channel. It is not a service for the public, it has no advertising and it is not sold.</p>
-<h2>How to remove its access</h2><p>Run <code>python3 upload.py --sign-out</code>, or remove it in <a href="https://myaccount.google.com/permissions">Google's security settings</a>.</p>
+<h2>How to remove its access</h2><p>Run <code>stop</code> in the Apps Script project, then remove its access in <a href="https://myaccount.google.com/permissions">Google's security settings</a>.</p>
 <p>The <a href="https://github.com/aneer2255/stillrollingcinema">code is public</a>. By using the tool you agree to the <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a>.</p>
 </body></html>
