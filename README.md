@@ -26,7 +26,7 @@ This uploads the next video that is not on YouTube yet, with its title, tags, de
 
 1. Sign in at https://script.google.com/home/projects/create with the channel's account.
 2. Replace the sample code with `apps-script/Code.gs` and save.
-3. **Services > + > YouTube Data API v3 > Add**.
+3. In **Project Settings**, show `appsscript.json` in the editor, then replace its contents with `apps-script/appsscript.json` and save.
 4. Choose `setup` in the function list, press **Run** and allow access. This publishes the first queued Short straight away.
 
 Run `stop` to switch it off. Check it with `node apps-script/test.js`.

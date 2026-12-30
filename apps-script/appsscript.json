@@ -1,0 +1,16 @@
+{
+  "timeZone": "Asia/Dubai",
+  "dependencies": {
+    "enabledAdvancedServices": [
+      {"userSymbol": "YouTube", "version": "v3", "serviceId": "youtube"}
+    ]
+  },
+  "oauthScopes": [
+    "https://www.googleapis.com/auth/youtube.upload",
+    "https://www.googleapis.com/auth/youtube.readonly",
+    "https://www.googleapis.com/auth/script.external_request",
+    "https://www.googleapis.com/auth/script.scriptapp"
+  ],
+  "exceptionLogging": "STACKDRIVER",
+  "runtimeVersion": "V8"
+}

@@ -8,7 +8,7 @@ function world({handle = '@stillrollingcinema', live = [], queue = 'quiz-four-mo
   const ctx = {
     console: {log() {}},
     LockService: {getScriptLock: () => ({tryLock: () => !locked, releaseLock() {}})},
-    PropertiesService: {getScriptProperties: () => ({getProperty: k => w.props[k] || null, setProperty: (k, v) => { w.props[k] = v; }})},
+    PropertiesService: {getScriptProperties: () => ({getProperty: k => w.props[k] || null, setProperty: (k, v) => { w.props[k] = v; }, getProperties: () => ({...w.props}), deleteProperty: k => { delete w.props[k]; }})},
     ScriptApp: {getOAuthToken: () => 'T', getProjectTriggers: () => [...w.triggers], deleteTrigger: t => { w.triggers = w.triggers.filter(x => x !== t); },
       newTrigger: f => ({timeBased: () => ({everyHours: h => ({create: () => w.triggers.push({f, h})})})})},
     YouTube: {Channels: {list: () => ({items: handle ? [{snippet: {customUrl: handle}, contentDetails: {relatedPlaylists: {uploads: 'U'}}}] : undefined})},
@@ -17,7 +17,7 @@ function world({handle = '@stillrollingcinema', live = [], queue = 'quiz-four-mo
       const raw = 'https://raw.githubusercontent.com/aneer2255/stillrollingcinema/main/';
       if (url === raw + 'queue.txt') return res(queue);
       if (url.startsWith(raw)) return res(fs.readFileSync(path.join(root, url.slice(raw.length)), url.endsWith('.txt') ? 'utf8' : null));
-      if (o.method === 'post') { assert.equal(o.headers.Authorization, 'Bearer T'); pending = JSON.parse(o.payload); return res('', {Location: 'https://up'}); }
+      if (o.method === 'post') { if (w.refuse) throw new Error('403'); assert.equal(o.headers.Authorization, 'Bearer T'); pending = JSON.parse(o.payload); return res('', {Location: 'https://up'}); }
       assert.equal(url, 'https://up');
       if (fail) throw new Error('cut off');
       w.sent.push({...pending, bytes: o.payload.length}); w.live.push(pending.snippet.title);
@@ -37,5 +37,9 @@ const title = fs.readFileSync(path.join(root, 'videos/quiz-four-movies-four-lang
 w = world({live: [title], queue: 'quiz-four-movies-four-languages'}); w.ctx.publishNext(); assert.equal(w.sent.length, 0, 'published by another route');
 for (const handle of ['@someoneelse', null]) { w = world({handle}); assert.throws(() => w.ctx.setup(), /Nothing was uploaded/); assert.equal(w.triggers.length, 0); }
 w = world({fail: true, queue: 'quiz-four-movies-four-languages'}); assert.throws(() => w.ctx.publishNext()); w.ctx.publishNext(); assert.match(w.props['quiz-four-movies-four-languages'], /^started/);
+w = Object.assign(world({queue: 'quiz-four-movies-four-languages'}), {refuse: true}); assert.throws(() => w.ctx.publishNext(), /403/); assert.deepEqual(w.props, {}, 'a refusal leaves no mark');
+w = world({queue: 'quiz-four-movies-four-languages'}); w.props['quiz-four-movies-four-languages'] = 'started x'; w.ctx.publishNext(); assert.equal(w.sent.length, 0); w.ctx.setup(); assert.equal(w.sent.length, 1, 'setup tries again');
+w = world({live: [title], queue: 'quiz-four-movies-four-languages'}); w.props['quiz-four-movies-four-languages'] = 'started x'; w.ctx.setup(); assert.equal(w.sent.length, 0, 'but never twice');
+JSON.parse(fs.readFileSync(path.join(__dirname, 'appsscript.json')));
 w = world({locked: true}); w.ctx.publishNext(); assert.equal(w.sent.length, 0);
 console.log('All checks passed');
