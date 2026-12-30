@@ -10,6 +10,9 @@
 
 Each video needs videos/NAME.txt: the title on line 1, "Tags: a, b" on line 2,
 then an empty line and the description.
+
+In the cloud, the sign-in comes from YT_CLIENT_ID, YT_CLIENT_SECRET and YT_REFRESH_TOKEN
+(see .github/workflows/publish.yml). On a computer, a browser opens for it.
 """
 import argparse, base64, hashlib, http.server, json, os, secrets, sys, time
 import urllib.error, urllib.parse, urllib.request, webbrowser
@@ -62,6 +65,8 @@ def save_private(path, value):
 
 
 def client():
+    if os.environ.get("YT_REFRESH_TOKEN"):
+        return {"client_id": os.environ["YT_CLIENT_ID"].strip(), "client_secret": os.environ["YT_CLIENT_SECRET"].strip()}
     path = KEYS / "client_secret.json"
     if not path.exists():
         sys.exit(f"Missing {path}\nSee 'First-time setup' in README.md.")
@@ -107,6 +112,8 @@ def exchange(c, **fields):
 
 def agree():
     """Ask once for agreement to the privacy policy and terms, before any access."""
+    if os.environ.get("YT_REFRESH_TOKEN"):  # agreed to when the owner added the secrets (README.md)
+        return
     if (KEYS / "agreed.json").exists():
         return
     print(AGREEMENT)
@@ -131,6 +138,8 @@ def sign_out():
 
 def access_token():
     c, path = client(), KEYS / "token.json"
+    if os.environ.get("YT_REFRESH_TOKEN"):
+        return exchange(c, grant_type="refresh_token", refresh_token=os.environ["YT_REFRESH_TOKEN"].strip())["access_token"]
     if path.exists():
         try:
             return exchange(c, grant_type="refresh_token", refresh_token=json.loads(path.read_text())["refresh_token"])["access_token"]
@@ -206,7 +215,8 @@ def main():
     if a.name == "next":
         a.name = next((n for n in names if n not in done), None) or sys.exit("Everything is uploaded.")
     if a.name in done:
-        sys.exit(f"{a.name} is already on YouTube: {done[a.name]}")
+        print(f"{a.name} is already on YouTube: {done[a.name]}")
+        return
     video, title, tags, description = details(a.name)
     wanted = "private" if a.private else "unlisted" if a.unlisted else "public"
     status = {"privacyStatus": wanted, "selfDeclaredMadeForKids": False}

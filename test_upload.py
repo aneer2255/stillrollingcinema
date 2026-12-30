@@ -97,8 +97,9 @@ class UploadTest(unittest.TestCase):
         self.assertEqual(self.g.meta["snippet"], {"title": "Title", "description": "Line 1\n\nLine 2", "tags": ["x", "y"], "categoryId": "24"})
         self.assertIn("code_verifier", self.g.tokens[0])
         self.assertEqual((self.dir / "keys/token.json").stat().st_mode & 0o777, 0o600)
-        with self.assertRaisesRegex(SystemExit, "already on YouTube"):
-            self.run_it("a")
+        self.g.got = b""
+        self.assertIn("already on YouTube", self.run_it("a"))
+        self.assertEqual(self.g.got, b"")
 
     def test_resumes_after_a_failure(self):
         self.g.fail = True
@@ -128,6 +129,15 @@ class UploadTest(unittest.TestCase):
         self.run_it("--sign-out")
         self.assertEqual(self.g.revoked, {"token": "R"})
         self.assertEqual([p.name for p in (self.dir / "keys").iterdir()], ["client_secret.json"])
+
+    def test_cloud_uses_the_secrets_without_asking(self):
+        shutil.rmtree(self.dir / "keys")
+        self.answer = "no"
+        with mock.patch.dict("os.environ", YT_CLIENT_ID="ci", YT_CLIENT_SECRET="cs", YT_REFRESH_TOKEN="rt\n"):
+            out = self.run_it("a", "--unlisted")
+        self.assertIn("is unlisted", out)
+        self.assertEqual(self.g.tokens, [{"client_id": "ci", "client_secret": "cs", "grant_type": "refresh_token", "refresh_token": "rt"}])
+        self.assertFalse((self.dir / "keys").exists())
 
     def test_schedules(self):
         self.assertIn("publishing at", self.run_it("a", "--at", "2099-01-05 18:30"))
